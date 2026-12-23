@@ -1,0 +1,24 @@
+name: cloud-mac-ci
+on:
+  push:
+    paths: ['tools/cloud-mac/**', '.github/workflows/cloud-mac-ci.yml']
+  pull_request:
+    paths: ['tools/cloud-mac/**', '.github/workflows/cloud-mac-ci.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n
+        run: for f in tools/cloud-mac/*.sh; do bash -n "$f"; done
+      - name: shellcheck
+        run: shellcheck tools/cloud-mac/*.sh
+      - name: offline tests
+        run: python3 tools/cloud-mac/test_cloud_mac.py
+      - name: preflight rejects non-Mac host
+        run: |
+          if tools/cloud-mac/build-disk-cloud-mac.sh --out /tmp/cloud-mac-out preflight; then
+            echo "expected failure on Linux runner"; exit 1
+          fi

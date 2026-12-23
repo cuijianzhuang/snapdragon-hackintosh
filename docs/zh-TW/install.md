@@ -156,6 +156,10 @@ APFS 容器比分割區小沒關係，第一次進入桌面後可以線上擴容
 
 沒有 Apple 晶片 Mac 時，可以在 Yoga 本機的 aarch64 Linux 上用 `tools/macless/build-disk-linux.sh` 直接拼出同樣佈局的系統碟，替代 4.2 的第 1、2 小步。**該路徑尚未真機驗證**，前置條件、步驟、與官方路徑的差異和未驗證清單見[免 Mac 安裝](../zh-CN/macless-install.md)（簡體中文，繁體翻譯待補）。
 
+### 4.4 沒有 Mac 時：租雲 Mac 一鍵造盤
+
+也可以租一台獨享的 Apple 晶片雲 Mac（如 Scaleway Mac mini M4/512GB，約 €5.76/24 小時），在上面用 `tools/cloud-mac/build-disk-cloud-mac.sh` 一條指令走完 4.2 的官方流程（tart 恢復 IPSW + 定制 Data 卷 + 第 8 步清單 + 打包傳輸）。**該腳本尚未在真租用機器上驗證**，選型、宿主升級、用法、傳輸與刪機止損見[雲 Mac 造盤](../zh-CN/cloud-mac-install.md)（簡體中文，繁體翻譯待補）。
+
 ## 5. 產生本機設定（序號與磁碟）
 
 本機專屬的設定都放在 `config/machine.env`。這個檔案已列入 `.gitignore`，**不要提交，也不要分享給別人**。

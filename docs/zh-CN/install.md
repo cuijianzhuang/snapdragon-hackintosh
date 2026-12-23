@@ -156,6 +156,10 @@ APFS 容器比分区小没关系，第一次进入桌面后可以在线扩容（
 
 没有 Apple 芯片 Mac 时，可以在 Yoga 本机的 aarch64 Linux 上用 `tools/macless/build-disk-linux.sh` 直接拼出同样布局的系统盘，替代 4.2 的第 1、2 小步。**该路径尚未真机验证**，前置条件、步骤、与官方路径的差异和未验证清单见[免 Mac 安装](macless-install.md)。
 
+### 4.4 没有 Mac 时：租云 Mac 一键造盘
+
+也可以租一台独享的 Apple 芯片云 Mac（如 Scaleway Mac mini M4/512GB，约 €5.76/24 小时），在上面用 `tools/cloud-mac/build-disk-cloud-mac.sh` 一条命令走完 4.2 的官方流程（tart 恢复 IPSW + 定制 Data 卷 + 第 8 步清单 + 打包传输）。**该脚本尚未在真租用机器上验证**，选型、宿主升级、用法、传输与删机止损见[云 Mac 造盘](cloud-mac-install.md)。
+
 ## 5. 生成本机配置（序列号与磁盘）
 
 本机专属的配置都放在 `config/machine.env` 里。这个文件已在 `.gitignore` 中，**不要提交，也不要分享给别人**。
