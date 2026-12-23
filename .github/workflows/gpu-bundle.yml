@@ -1,0 +1,40 @@
+name: gpu-bundle
+# Manual only: builds NativeAdrenoMetalV2.bundle on GitHub's xcode-27 runner (macOS 27 SDK).
+# The artifact contains ONLY the bundle. Never add trustcache/machine.env/system images here:
+# artifacts on a public repo are downloadable by anyone.
+on:
+  workflow_dispatch:
+  # workflow_dispatch only works once this file is on the default branch; the push trigger
+  # (narrow paths) validates it from a feature branch and on later bundle-build changes.
+  push:
+    paths: ['.github/workflows/gpu-bundle.yml', 'tools/macless/build-gpu-bundle-ci.sh', 'tools/stage4-native-metal/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 27.3 (macOS 27.3 SDK)
+        run: |
+          ls /Applications | grep -i xcode || true
+          sudo xcode-select -s /Applications/Xcode_27.3.app || sudo xcode-select -s /Applications/Xcode_27.3_Release_Candidate.app
+          xcodebuild -version; xcrun --sdk macosx --show-sdk-version; df -h /
+      - name: Install build dependencies
+        run: |
+          brew install python meson ninja bison llvm@22 rustup
+          rustup toolchain install nightly --component rust-src
+          rustup default nightly
+      - name: Build bundle (official scripts, run locally)
+        run: tools/macless/build-gpu-bundle-ci.sh
+      - name: Package bundle only
+        run: |
+          cd "$HOME/x1e-native-metal/build-bundle"
+          ditto -c -k --keepParent NativeAdrenoMetalV2.bundle "$GITHUB_WORKSPACE/NativeAdrenoMetalV2.bundle.zip"
+          ls -lh "$GITHUB_WORKSPACE/NativeAdrenoMetalV2.bundle.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NativeAdrenoMetalV2-bundle
+          path: NativeAdrenoMetalV2.bundle.zip
+          if-no-files-found: error

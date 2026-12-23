@@ -151,6 +151,10 @@ sudo losetup -d /dev/loop0
 
 APFS 容器比分割區小沒關係，第一次進入桌面後可以線上擴容（見第 8 步）。
 
+### 4.3 沒有 Mac 時：免 Mac 拼盤（實驗性）
+
+沒有 Apple 晶片 Mac 時，可以在 Yoga 本機的 aarch64 Linux 上用 `tools/macless/build-disk-linux.sh` 直接拼出同樣佈局的系統碟，替代 4.2 的第 1、2 小步。**該路徑尚未真機驗證**，前置條件、步驟、與官方路徑的差異和未驗證清單見[免 Mac 安裝](../zh-CN/macless-install.md)（簡體中文，繁體翻譯待補）。
+
 ## 5. 產生本機設定（序號與磁碟）
 
 本機專屬的設定都放在 `config/machine.env`。這個檔案已列入 `.gitignore`，**不要提交，也不要分享給別人**。
