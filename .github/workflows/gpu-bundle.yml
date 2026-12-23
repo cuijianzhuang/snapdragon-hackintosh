@@ -4,6 +4,10 @@ name: gpu-bundle
 # artifacts on a public repo are downloadable by anyone.
 on:
   workflow_dispatch:
+  # workflow_dispatch only works once this file is on the default branch; the push trigger
+  # (narrow paths) validates it from a feature branch and on later bundle-build changes.
+  push:
+    paths: ['.github/workflows/gpu-bundle.yml', 'tools/macless/build-gpu-bundle-ci.sh', 'tools/stage4-native-metal/**']
 permissions:
   contents: read
 jobs:
