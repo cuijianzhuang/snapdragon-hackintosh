@@ -164,6 +164,10 @@ It's fine if the APFS container is smaller than the partition: you can grow it o
 
 Without an Apple Silicon Mac, `tools/macless/build-disk-linux.sh` assembles the same system-disk layout directly on the Yoga's aarch64 Linux, replacing steps 1-2 of 4.2. **This path is not yet verified on real hardware.** Prerequisites, steps, differences from the official path and the unverified checklist are in the [macless install guide](../zh-CN/macless-install.md) (Simplified Chinese; translation pending).
 
+### 4.4 No Mac: rent a cloud Mac and build the disk in one command
+
+Alternatively, rent a dedicated Apple Silicon cloud Mac (e.g. a Scaleway Mac mini M4/512GB, about EUR 5.76/24h) and run `tools/cloud-mac/build-disk-cloud-mac.sh` there to walk the official 4.2 flow end to end (tart IPSW restore + Data customisation + section-8 checklist + transfer packaging). **This script is not yet verified on a real rented machine.** Machine choice, host upgrade, usage, transfer and teardown are in the [cloud Mac guide](../zh-CN/cloud-mac-install.md) (Simplified Chinese; translation pending).
+
 ## 5. Per-machine config (serial and disk)
 
 Everything specific to your machine lives in `config/machine.env`. It is listed in `.gitignore`: **never commit it or share it.**
