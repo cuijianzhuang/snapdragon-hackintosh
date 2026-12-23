@@ -20,6 +20,7 @@ IPSW_SHA256=3bfb073f19019eca52ec0f11fe4d35841661393f1a81f92d5089d5973793d034
 # Fetched and run, not copied into this repository.
 XNULINUX_URL=https://github.com/mklikushin/xnulinux.git
 XNULINUX_COMMIT=299d08b944f86a155e2994f91bc5f62a2858f432
-# The default profile ships next to this lock until macOS-DroidVM includes 26C62.
+# Bundled profiles ship next to this lock (macos-27.3-26C62.json default, macos-27.3-26C60.json optional)
+# until macOS-DroidVM includes them. manifest_sha256 is the SHA-256 of BuildManifest.plist inside the IPSW.
 MACOS_PROFILE=27.3-26C62
 

@@ -41,6 +41,14 @@
 
 ## 步骤
 
+0. 先跑只读自检（不写盘、不装东西；架构/内核头文件/工具/空间/密码文件权限，并只读展示目标分区候选，dd 命令只打印不执行）：
+
+   ```bash
+   tools/macless/verify-host.sh --password-file ~/macless-password.txt
+   ```
+
+   硬检查全过（exit 0）再继续；`apfs.ko` 能否编译只做分级提示（gcc/make/头文件齐全），真编译在拼盘 `deps` 阶段。
+
 1. 准备密码文件（macOS 管理员用户密码，第一行；权限必须 600）：
 
    ```bash
@@ -76,7 +84,7 @@
 ## 版本选择：26C62（默认）与 26C60
 
 - **默认 27.3（26C62）**：与社区真机当前运行的 build 一致，profile 随仓库带在 `tools/macless/macos-27.3-26C62.json`（DroidVM 尚未收录 26C62）。
-- **26C60**（本项目实测基线）：DroidVM 若已有 `configs/macos-27.3-26C60.json` 可直接 `--macos 27.3-26C60`；没有的话自己按 26C62 profile 的格式写一份（`url` / `filesize` / `manifest_sha256` 以 Apple 服务器实际文件为准，不要照抄猜测值），用 `--profile-file <文件> --macos 27.3-26C60` 传入。无论选哪个，系统盘、trustcache、内核驱动基线三者必须同 build。
+- **26C60**（本项目实测基线）：profile 已随仓库带在 `tools/macless/macos-27.3-26C60.json`，直接 `--macos 27.3-26C60` 即可（`url`/`filesize` 取自 Apple CDN，`manifest_sha256` 是从该 URL Range 拉取 IPSW 内的 `BuildManifest.plist` 计算的；同法复算 26C62 与其 profile 值一致）。其他 build 仍可按同格式自备 profile，用 `--profile-file <文件> --macos <名称>` 传入。无论选哪个，系统盘、trustcache、内核驱动基线三者必须同 build。
 
 ## Data 卷定制清单（对照安装教程第 8 步）
 
@@ -90,7 +98,7 @@
 
 **未实现 / 仍需 Mac 或进桌面后处理：**
 
-- GPU bundle 的**构建**仍需 Mac（`tools/stage4-native-metal/*-on-mac.sh`）；Linux 交叉编译 Adreno bundle 是后续工作，本期只接受外部传入已构建 bundle。不预置时首启选 `macOS 27 (safe …)` CPU 渲染入口，进桌面后再按第 8 步装 bundle；
+- GPU bundle 的**构建**仍需 Mac（`tools/stage4-native-metal/*-on-mac.sh`），或在 fork 的 GitHub Actions 手动触发 `gpu-bundle` workflow（xcode-27 runner，macOS 27.3 SDK；`tools/macless/build-gpu-bundle-ci.sh` 抽取官方脚本的远程段在 runner 本地执行，artifact 只含 bundle）。Linux 交叉编译 Adreno bundle 是后续工作。不预置时首启选 `macOS 27 (safe …)` CPU 渲染入口，进桌面后再按第 8 步装 bundle；
 - `x1e-absentd` 的构建与签名需 macOS（`tools/stage4-absentd/build.sh` 用 codesign）；不预置时进桌面后补装，在此之前 `k27-deny-exec` 重定向到的路径不存在，相关守护进程行为未验证；
 - 音频 HAL、视频守护进程的构建仍需 Mac（与官方路径相同）；
 - 灵动岛（6.2）/压低菜单栏（6.3）的镜像修改需 Mac 上的签名工具，免 Mac 路径不做。
@@ -104,4 +112,4 @@
 5. 预置 GPU bundle / absentd 时，90 Hz native GPU 入口与 Apple 账户登录正常；
 6. APFS 在线扩容（`x1e-apfs-grow=1`）对拼出的容器有效。
 
-离线检查（任何机器可跑，不需要 root/网络）：`python3 tools/macless/test_macless_layout.py` 覆盖布局计算、iSC 三卷校验、默认 profile 与 trustcache 解析。
+离线检查（任何机器可跑，不需要 root/网络）：`python3 tools/macless/test_macless_layout.py` 覆盖布局计算、iSC 三卷校验、26C62/26C60 profile 与 trustcache 解析。CI（`.github/workflows/macless-ci.yml`）在 push/PR 时自动跑离线测试、shellcheck 与 `bash -n`。

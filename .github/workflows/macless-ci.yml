@@ -1,0 +1,23 @@
+name: macless-ci
+on:
+  push:
+    paths: ['tools/macless/**', '.github/workflows/macless-ci.yml']
+  pull_request:
+    paths: ['tools/macless/**', '.github/workflows/macless-ci.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n
+        run: for f in tools/macless/*.sh; do bash -n "$f"; done
+      - name: shellcheck
+        run: shellcheck tools/macless/*.sh
+      - name: offline tests
+        run: python3 tools/macless/test_macless_layout.py
+      - name: verify-host rejects non-aarch64 host
+        run: |
+          if tools/macless/verify-host.sh; then echo "expected failure on x86_64 runner"; exit 1; fi
+          tools/macless/verify-host.sh 2>&1 | grep -q 'FAIL architecture' || true

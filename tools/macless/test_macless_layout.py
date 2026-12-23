@@ -59,6 +59,19 @@ class ProfileTest(unittest.TestCase):
         lock = (HERE / 'build-disk-linux.lock').read_text()
         self.assertIn('MACOS_PROFILE=27.3-26C62', lock)
 
+    def test_26c60_profile_bundled(self):
+        # URL/filesize from Apple CDN HEAD; manifest_sha256 computed from BuildManifest.plist
+        # range-fetched from that URL (same method reproduces the 26C62 profile value).
+        profile = json.loads((HERE / 'macos-27.3-26C60.json').read_text())
+        ipsw = profile['ipsw']
+        self.assertEqual(ipsw['version'], '27.3')
+        self.assertEqual(ipsw['buildid'], '26C60')
+        self.assertEqual(ipsw['identifier'], 'VirtualMac2,1')
+        self.assertTrue(ipsw['url'].startswith('https://updates.cdn-apple.com/'))
+        self.assertTrue(ipsw['url'].endswith('UniversalMac_27.3_26C60_Restore.ipsw'))
+        self.assertEqual(ipsw['filesize'], 25970289534)
+        self.assertRegex(ipsw['manifest_sha256'], r'^[0-9a-f]{64}$')
+
 
 class TrustcacheTest(unittest.TestCase):
     def test_payload_extraction(self):

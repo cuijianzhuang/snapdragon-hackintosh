@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "macos-27.3-26C60-universal",
+  "ipsw": {
+    "identifier": "VirtualMac2,1",
+    "version": "27.3",
+    "buildid": "26C60",
+    "url": "https://updates.cdn-apple.com/2026FallFCS/1952b6a6-a97f-474e-882d-26dd7e2b32a8/UniversalMac_27.3_26C60_Restore.ipsw",
+    "filesize": 25970289534,
+    "manifest_sha256": "d0efe2ea55340cb7338f7615e88b6f0234abc78d5bd0c0ab297d165ea268c82a"
+  }
+}

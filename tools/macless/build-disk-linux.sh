@@ -118,13 +118,13 @@ check_preflight() { [ -e "$STATE/preflight.done" ]; }
 check_deps() {
   if [ -n "$PROFILE_FILE" ]; then
     cmp -s "$PROFILE_FILE" "$DVM/configs/macos-$MACOS.json" || return 1
-  elif [ "$MACOS" = "$MACOS_PROFILE" ]; then
+  elif [ -f "$HERE/macos-$MACOS.json" ]; then
     cmp -s "$HERE/macos-$MACOS.json" "$DVM/configs/macos-$MACOS.json" || return 1
   fi
   [ "$(git -C "$XNU" rev-parse HEAD 2>/dev/null)" = "$XNULINUX_COMMIT" ] || return 1
   [ "$(git -C "$DVM" rev-parse HEAD 2>/dev/null)" = "$DROIDVM_COMMIT" ] && [ -x "$DVM/sources/apfsprogs/mkapfs/mkapfs" ] &&
     [ -x "$DVM/toolchains/ipsw/ipsw" ] && [ -e "$DVM/sources/linux-apfs-rw/apfs.ko" ] &&
-    modinfo "$DVM/sources/linux-apfs-rw/apfs.ko" 2>/dev/null | grep -q "^vermagic: *$(uname -r) "
+    grep -q "^vermagic: *$(uname -r) " <<< "$(modinfo "$DVM/sources/linux-apfs-rw/apfs.ko" 2>/dev/null)"
 }
 member() { awk -F'\t' -v c="$1" '$1==c{print $2}' "$ART/members.tsv" 2>/dev/null; }
 check_inputs() {
@@ -135,7 +135,7 @@ check_inputs() {
   n=$(member Cryptex1,SystemOS); [ -s "$ART/dec/${n%.aea}" ]
 }
 image_fingerprint() { echo "size=$SIZE macos=$MACOS"; }
-check_image() { [ -s "$OUT/mac.img" ] && [ "$(cat "$STATE/image.done" 2>/dev/null)" = "$(image_fingerprint)" ] && sgdisk -p "$OUT/mac.img" 2>/dev/null | grep -q ' iSC$'; }
+check_image() { [ -s "$OUT/mac.img" ] && [ "$(cat "$STATE/image.done" 2>/dev/null)" = "$(image_fingerprint)" ] && grep -q ' iSC$' <<< "$(sgdisk -p "$OUT/mac.img" 2>/dev/null)"; }
 stage_fingerprint() {
   echo "user=$GUEST_USER autologin=$AUTOLOGIN ssh=$SSH absentd=$ABSENTD"
   echo "key=$( [ -n "$SSH_KEY" ] && sha256sum < "$SSH_KEY" | cut -c1-16 )"
@@ -185,7 +185,7 @@ do_preflight() {
     if [ "$INSTALL_DEPS" = 1 ]; then
       say "installing:$pkgs"
       # shellcheck disable=SC2086
-      sudo -n apt-get update -q && sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -q $pkgs || { err "apt-get failed"; return 1; }
+      if ! sudo -n apt-get update -q || ! sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -q $pkgs; then err "apt-get failed"; return 1; fi
     else
       err "missing:$missing. Install with: sudo apt-get install -y$pkgs   (or run again with --install-deps)"; return 3
     fi
@@ -209,7 +209,7 @@ fetch_git() {	# URL COMMIT DIR
 # DroidVM resolves profiles inside its checkout. Refresh the local pin even with cached tools.
 install_profile() {
   if [ -n "$PROFILE_FILE" ]; then cp "$PROFILE_FILE" "$DVM/configs/macos-$MACOS.json"
-  elif [ "$MACOS" = "$MACOS_PROFILE" ]; then cp "$HERE/macos-$MACOS.json" "$DVM/configs/"
+  elif [ -f "$HERE/macos-$MACOS.json" ]; then cp "$HERE/macos-$MACOS.json" "$DVM/configs/"
   fi
 }
 do_deps() {
@@ -316,14 +316,14 @@ do_finish() {
   $PY verify --dvm "$DVM" --artifacts "$ART" --out "$OUT" --user "$GUEST_USER" || { err "the finished image lacks files a boot needs (lines marked MISSING above)"; return 1; }
   rmdir "$OUT/scratch/volume" "$OUT/scratch/source" "$OUT/scratch" 2>/dev/null; rm -rf "$OUT/shim"
   # the Linux apfs driver is only needed while the disk is built
-  if lsmod | grep -q '^apfs ' && ! grep -q ' apfs ' /proc/mounts; then sudo -n rmmod apfs 2>/dev/null || true; fi
+  if grep -q '^apfs ' <<< "$(lsmod)" && ! grep -q ' apfs ' /proc/mounts; then sudo -n rmmod apfs 2>/dev/null || true; fi
 }
 
 in_use() { return 1; }  # bare-metal image: nothing on this host boots it while it is built
 need_inputs
 for s in $STAGES; do
   case " $RUN " in *" $s "*) ;; *) continue;; esac
-  if [ "$s" != finish ] && [ "${FORCE#* $s }" = "$FORCE" ] && "check_$s"; then say "$s: already done, skipped"; continue; fi
+  if [ "$s" != finish ] && [ "${FORCE#* "$s" }" = "$FORCE" ] && "check_$s"; then say "$s: already done, skipped"; continue; fi
   if [ "$s" != preflight ] && [ "$s" != deps ] && ! check_deps; then die "stage $s needs the tools: run the deps stage first" 1; fi
   case "$s" in image|stage|finish) check_inputs || die "stage $s needs Apple's inputs: run the inputs stage first" 1;; esac
   case "$s" in stage|finish) [ -s "$OUT/mac.img" ] || die "stage $s needs $OUT/mac.img: run the image stage first" 1;; esac
