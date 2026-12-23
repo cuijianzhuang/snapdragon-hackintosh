@@ -159,6 +159,10 @@ sudo losetup -d /dev/loop0
 
 It's fine if the APFS container is smaller than the partition: you can grow it online after the first boot (see step 8).
 
+### 4.3 No Mac: macless disk assembly (experimental)
+
+Without an Apple Silicon Mac, `tools/macless/build-disk-linux.sh` assembles the same system-disk layout directly on the Yoga's aarch64 Linux, replacing steps 1-2 of 4.2. **This path is not yet verified on real hardware.** Prerequisites, steps, differences from the official path and the unverified checklist are in the [macless install guide](../zh-CN/macless-install.md) (Simplified Chinese; translation pending).
+
 ## 5. Per-machine config (serial and disk)
 
 Everything specific to your machine lives in `config/machine.env`. It is listed in `.gitignore`: **never commit it or share it.**
